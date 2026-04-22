@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>老白 - AI探索者</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: #faf7f5;
+      color: #1a1a1a;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: #1a1a1a; text-decoration: none; }
+    a:hover { opacity: 0.7; }
+
+    /* 双层文字背景 */
+    .hero-container {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #faf7f5;
+      border-bottom: 1px solid #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: crosshair;
+    }
+
+    .layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .letter-line {
+      display: flex;
+      white-space: nowrap;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: rgba(0,0,0,0.05);
+      letter-spacing: 0.3em;
+    }
+
+    .letter-line:nth-child(odd) { margin-left: -1.5em; }
+    .letter-line:nth-child(even) { margin-left: 0; }
+
+    .z1 { z-index: 1; }
+    .z2 {
+      z-index: 10;
+      background: #000;
+      clip-path: circle(0px at 50% 50%);
+      will-change: clip-path;
+      transition: none;
+    }
+
+    .title-center {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .title-center h1 {
+      font-size: clamp(3rem, 12vw, 7rem);
+      font-weight: 800;
+      color: #000;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+      line-height: 1.1;
+    }
+
+    .title-center .subtitle {
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      color: rgba(0,0,0,0.5);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+    }
+
+    .title-center .subtitle em {
+      font-style: normal;
+      color: rgba(0,0,0,0.8);
+    }
+
+    /* 鼠标遮罩 */
+    .mouse-mask {
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: #000;
+      pointer-events: none;
+      z-index: 15;
+      transform: translate(0, 0);
+      mix-blend-mode: normal;
+    }
+
+    /* 导航 */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 3rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 247, 245, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(0,0,0,0.5);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: #000; }
+
+    /* 内容区 */
+    .content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: rgba(0,0,0,0.35);
+      margin-bottom: 3rem;
+    }
+
+    /* 技能区 */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 6rem;
+    }
+
+    .skill-card {
+      padding: 2rem;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 4px;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(0,0,0,0.4);
+      transform: translateY(-2px);
+    }
+
+    .skill-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.02em;
+    }
+
+    .skill-card p {
+      font-size: 0.9rem;
+      color: rgba(0,0,0,0.55);
+      line-height: 1.7;
+    }
+
+    /* 联系区 */
+    .contact-section {
+      border-top: 1px solid rgba(0,0,0,0.08);
+      padding-top: 4rem;
+    }
+
+    .contact-section h2 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      line-height: 1.1;
+    }
+
+    .contact-section p {
+      font-size: 1rem;
+      color: rgba(0,0,0,0.45);
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-links a {
+      display: inline-block;
+      padding: 0.75rem 1.8rem;
+      border: 1px solid rgba(0,0,0,0.25);
+      border-radius: 2px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .contact-links a:hover {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    /* 页脚 */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: rgba(0,0,0,0.3);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* 响应式 */
+    @media (max-width: 640px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; }
+      .content { padding: 4rem 1.5rem; }
+      .letter-line { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 导航 -->
+  <nav>
+    <div class="nav-logo">老白.</div>
+    <ul class="nav-links">
+      <li><a href="#skills">技能</a></li>
+      <li><a href="#contact">联系</a></li>
+    </ul>
+  </nav>
+
+  <!-- 英雄区 -->
+  <section class="hero-container" id="hero">
+    <!-- 底层字母 -->
+    <div class="layer z1" id="layer1"></div>
+    <!-- 上层字母（被裁剪） -->
+    <div class="layer z2" id="layer2"></div>
+    <!-- 鼠标遮罩 -->
+    <div class="mouse-mask" id="mouseMask"></div>
+    <!-- 标题 -->
+    <div class="title-center">
+      <h1>老白</h1>
+      <p class="subtitle"><em>AI</em> 探索者 · 用AI工具做产品</p>
+    </div>
+  </section>
+
+  <!-- 内容区 -->
+  <div class="content" id="skills">
+    <div class="section-label">技能 / SKILLS</div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h3>AI Agent搭建</h3>
+        <p>构建自动化工作流，让AI代替执行重复任务。从需求分析到Agent设计，快速落地可用的智能体应用。</p>
+      </div>
+      <div class="skill-card">
+        <h3>智能体开发</h3>
+        <p>基于大语言模型开发垂直场景智能体，涵盖提示词工程、知识库构建、多轮对话逻辑与工具调用。</p>
+      </div>
+      <div class="skill-card">
+        <h3>AI产品变现</h3>
+        <p>探索AI与内容创作的结合，验证从0到1的产品路径。用AI工具放大产能，探索可持续商业模式。</p>
+      </div>
+    </div>
+
+    <!-- 联系区 -->
+    <div class="contact-section" id="contact">
+      <div class="section-label">联系 / CONTACT</div>
+      <h2>想聊聊？</h2>
+      <p>有想法或合作意向，欢迎联系</p>
+      <div class="contact-links">
+        <a href="mailto:3526556784@qq.com">3526556784@qq.com</a>
+        <a href="#">18522050276</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 老白 · AI探索者
+  </footer>
+
+  <script>
+    // 生成字母行
+    function generateLines() {
+      const text = '老白白老白白老白白老白白老白白老白白老白';
+      const lines1 = document.getElementById('layer1');
+      const lines2 = document.getElementById('layer2');
+      let html = '';
+      for (let i = 0; i < 14; i++) {
+        html += `<div class="letter-line">${text}</div>`;
+      }
+      lines1.innerHTML = html;
+      lines2.innerHTML = html;
+    }
+    generateLines();
+
+    // 鼠标跟随
+    const mask = document.getElementById('mouseMask');
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let cx = mx, cy = my;
+    const size = 180;
+    const ease = 0.12;
+
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+    });
+
+    function animate() {
+      cx += (mx - cx) * ease;
+      cy += (my - cy) * ease;
+      mask.style.transform = `translate(${cx - size}px, ${cy - size}px)`;
+
+      const layer2 = document.getElementById('layer2');
+      const dx = cx - window.innerWidth / 2;
+      const dy = cy - window.innerHeight / 2;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const maxDist = Math.min(window.innerWidth, window.innerHeight) * 0.6;
+      const radius = Math.min(dist * 1.2, maxDist);
+      layer2.style.clipPath = `circle(${radius}px at ${cx}px ${cy}px)`;
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // 触摸支持
+    document.addEventListener('touchmove', (e) => {
+      mx = e.touches[0].clientX;
+      my = e.touches[0].clientY;
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
